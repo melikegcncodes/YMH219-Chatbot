@@ -1,0 +1,15 @@
+.vs/
+**/bin/
+**/obj/
+packages/
+.packages/
+Teslim/
+*.user
+*.suo
+*.pdb
+.DS_Store
+._*
+.env
+.env.*
+!.env.example
+*.local.json
