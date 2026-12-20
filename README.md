@@ -21,7 +21,7 @@ Model yerel olarak çalışır. Varsayılan sunucu `http://127.0.0.1:11434/api/c
    ollama pull qwen3:4b-instruct-2507-q4_K_M
    ```
 
-3. Ollama uygulamasını açık tut. Sunucu çalışmıyorsa ayrı terminalde `ollama serve` komutunu çalıştır ve pencereyi açık bırak. Bu bilgisayardaki taşınabilir kurulumda `C:\Ollama\Ollama-Baslat.cmd` de kullanılabilir.
+3. Ollama uygulamasını açık tut. Sunucu çalışmıyorsa ayrı terminalde `ollama serve` komutunu çalıştır ve pencereyi açık bırak.
 4. Visual Studio’da `YMH219-Chatbot.slnx` çözümünü aç; .NET masaüstü geliştirme iş yükünün kurulu olduğundan emin ol.
 5. **Build → Rebuild Solution**, ardından **Start** ile çalıştır. Terminalden de derlenebilir:
 
@@ -31,7 +31,7 @@ Model yerel olarak çalışır. Varsayılan sunucu `http://127.0.0.1:11434/api/c
 
 6. Mesaj yazıp **Gönder** düğmesine bas veya **Ctrl+Enter** kullan. İlk istekte model belleğe yüklenirken bekleme süresi uzayabilir.
 
-Bu Mac/Parallels kurulumunda Windows açıkken Masaüstü → `Ollama_Kurulum_Dosyalari` → `Ollama-Mac-Baslat.command` dosyasını açmak Mac sunucusunu başlatır. Sunucu şu anda arka planda çalışır. Model dosyaları iCloud Masaüstü dışında `~/.ollama/models-ymh219` içinde tutulur. Diğer Windows bilgisayarlarda yukarıdaki standart Ollama kurulumu ve localhost adresi kullanılabilir.
+Bu Mac/Parallels kurulumunda Windows açıkken Masaüstü → `Ollama_Kurulum_Dosyalari` → `Ollama-Mac-Baslat.command` dosyasını açmak Mac sunucusunu başlatır. Model dosyaları iCloud Masaüstü dışında `~/.ollama/models-ymh219` içinde tutulur. Diğer Windows bilgisayarlarda yukarıdaki standart Ollama kurulumu ve localhost adresi kullanılabilir.
 
 İsteğe bağlı yerel ayar biçimi (bu dosya `.gitignore` ile dışlanır):
 
@@ -61,14 +61,35 @@ Arayüz `Form1.cs` içinde oluşturulur; tasarım ekranında boş form görünme
 
 ## Doğrulama
 
-- Windows üzerinde .NET 10 uygulama derlemesi: 0 hata, 0 uyarı.
+- Windows üzerinde .NET 10 **Release** derlemesi: 0 hata, 0 uyarı.
 - Servis üzerinden gerçek modelle altı mesaj: Melike ile tanışma, adını hatırlama, Ankara yanıtı, geçmişi temizledikten sonra eski adı kullanmama, Ece ile tanışma ve Ece’yi hatırlama kontrolleri geçti.
 - Kullanıcının adını botun kendi adı gibi söyleyen ilk yanıt biçimi de kontrol edildi.
 - Ayar dosyası yokken localhost kullanımı ve bozuk ayarda HTTP isteğinden önce açıklayıcı hata verilmesi kontrol edildi.
-- Bunlar servis ve derleme kontrolleridir; başka bilgisayar denemesi ve arayüz ekran görüntüleri henüz tamamlanmadı.
+- Çalışan Windows Forms arayüzünde mesaj gönderme, yanıtı gösterme, önceki adı hatırlama ve **Yeni Sohbet** ile ekranı/geçmişi temizleme denendi. Boş mesajda açıklayıcı uyarı gösterildi.
+- Öğrenci doğrulaması (20 Aralık 2026): Bu Chatbot projesi başka bir Windows bilgisayarda açıldı ve sohbet çalıştı. Bu sonuç öğrencinin beyanıdır; ikinci bilgisayarın donanımı ve Windows sürümü kaydedilmedi.
+- Öğrenci, GitHub profil bağlantısını Classroom’a eklediğini doğruladı.
 
-## Eksik teslim kanıtları
+## Ekran görüntüleri
 
-- Çalışan uygulamadan en az iki gerçek ekran görüntüsünü depoya ekle ve bu README içinde göster.
-- Başka bir Windows bilgisayarda çalıştırmayı dene ve gerçek sonucu kaydet.
-- Classroom’a [GitHub profil bağlantısını](https://github.com/melikegcncodes) ekle.
+Görüntüler çalışan Windows Forms uygulamasından alınmıştır. Cevapları yerel model üretmiştir.
+
+### Konuşma geçmişi
+
+Önceki mesajda verilen adı takip sorusunda hatırlar.
+
+![Önceki mesajdaki Melike adını hatırlayan sohbet](docs/ekran-goruntuleri/01-konusma-gecmisi.jpg)
+
+### Yeni sohbette soru ve yanıt
+
+**Yeni Sohbet** ile geçmiş temizlendikten sonra gönderilen yeni bir sorunun yanıtı.
+
+![Yeni sohbette Türkiye başkenti sorusuna verilen yanıt](docs/ekran-goruntuleri/02-soru-ve-yanit.jpg)
+
+## Teslim durumu
+
+- [x] Kaynak kod ve anlamlı geliştirme commitleri depoda.
+- [x] `.gitignore` ile `bin/`, `obj/`, `.vs/` ve yerel ayarlar dışarıda.
+- [x] README içinde amaç, teknoloji, çalıştırma, özellikler, sınırlar ve öğrenci bilgileri var.
+- [x] En az iki gerçek uygulama ekran görüntüsü eklendi.
+- [x] Farklı Windows bilgisayarda açılış ve sohbet denendi (öğrenci doğrulaması).
+- [x] [GitHub profil bağlantısı](https://github.com/melikegcncodes) Classroom’a eklendi (öğrenci doğrulaması).
