@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -16,7 +17,12 @@ namespace Chatbot
 
     public sealed class ChatServisi : IDisposable
     {
-        public const string ModelAdi = "qwen3:0.6b";
+        public const string ModelAdi = "qwen3:1.7b";
+        private const string SistemTalimati =
+            "You are an AI assistant. Answer the user in Turkish. You and the user are different people. " +
+            "Personal facts stated by the user belong to the user. Address the user as sen or siz. " +
+            "Never speak as if you were the user. For example, if the user asks what their own name is, " +
+            "answer with THEIR name, using the second person.";
         private const int EnFazlaGecmisMesaji = 24;
         private readonly List<ChatMesaji> gecmis = new List<ChatMesaji>();
         private readonly SemaphoreSlim sira = new SemaphoreSlim(1, 1);
@@ -46,7 +52,7 @@ namespace Chatbot
                 // Sunucuya yalnızca son mesajı değil, önceki konuşmayı da gönder.
                 var mesajlar = new List<ChatMesaji>
                 {
-                    new ChatMesaji("system", "Türkçe yanıt veren yardımcı bir ders asistanısın. Kısa ve anlaşılır yanıtlar ver. Emin olmadığında belirt.")
+                    new ChatMesaji("system", SistemTalimati)
                 };
                 mesajlar.AddRange(gecmis);
                 mesajlar.Add(new ChatMesaji("user", metin));
@@ -55,15 +61,15 @@ namespace Chatbot
                     model = ModelAdi,
                     messages = mesajlar,
                     stream = false,
-                    think = false,
-                    options = new { num_ctx = 4096, num_predict = 384 }
+                    think = true,
+                    options = new { num_ctx = 4096, num_predict = 1536, temperature = 0.6 }
                 });
                 using (var govde = new StringContent(json, Encoding.UTF8, "application/json"))
                 using (HttpResponseMessage cevap = await istemci.PostAsync(
-                    "http://127.0.0.1:11434/api/chat", govde, iptal).ConfigureAwait(false))
+                    ApiAdresiOku(), govde, iptal).ConfigureAwait(false))
                 {
                     if (cevap.StatusCode == HttpStatusCode.NotFound)
-                        throw new SohbetHatasi("Model bulunamadı. Ollama'da qwen3:0.6b modelini indirdiğinden emin ol.");
+                        throw new SohbetHatasi("Model bulunamadı. Ollama'da " + ModelAdi + " modelini indirdiğinden emin ol.");
                     if (!cevap.IsSuccessStatusCode)
                         throw new SohbetHatasi("Model yanıt veremedi. Ollama penceresini ve kullanılabilir belleği kontrol et.");
                     string yanitJson = await cevap.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -97,7 +103,7 @@ namespace Chatbot
             }
             catch (HttpRequestException hata)
             {
-                throw new SohbetHatasi("Ollama'ya ulaşılamadı. Windows'ta ollama serve penceresini açıp yeniden dene.", hata);
+                throw new SohbetHatasi("Ollama'ya ulaşılamadı. Model sunucusunu başlatıp yeniden dene.", hata);
             }
             catch (JsonException hata)
             {
@@ -107,6 +113,30 @@ namespace Chatbot
             {
                 sira.Release();
             }
+        }
+
+        private static Uri ApiAdresiOku()
+        {
+            string ayarDosyasi = Path.Combine(AppContext.BaseDirectory, "ollama.local.json");
+            if (!File.Exists(ayarDosyasi))
+                return new Uri("http://127.0.0.1:11434/api/chat");
+            try
+            {
+                using (JsonDocument belge = JsonDocument.Parse(File.ReadAllText(ayarDosyasi)))
+                {
+                    if (belge.RootElement.ValueKind == JsonValueKind.Object
+                        && belge.RootElement.TryGetProperty("apiUrl", out JsonElement alan)
+                        && alan.ValueKind == JsonValueKind.String
+                        && Uri.TryCreate(alan.GetString(), UriKind.Absolute, out Uri? adres)
+                        && (adres.Scheme == Uri.UriSchemeHttp || adres.Scheme == Uri.UriSchemeHttps))
+                        return adres;
+                }
+            }
+            catch (Exception hata) when (hata is JsonException || hata is IOException || hata is UnauthorizedAccessException)
+            {
+                throw new SohbetHatasi("ollama.local.json ayar dosyası okunamadı. API adresini kontrol et.", hata);
+            }
+            throw new SohbetHatasi("ollama.local.json içinde geçerli bir HTTP veya HTTPS apiUrl adresi olmalı.");
         }
 
         public bool GecmisiTemizle()
