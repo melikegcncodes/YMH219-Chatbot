@@ -17,12 +17,16 @@ namespace Chatbot
 
     public sealed class ChatServisi : IDisposable
     {
-        public const string ModelAdi = "qwen3:1.7b";
+        public const string ModelAdi = "qwen3:4b-instruct-2507-q4_K_M";
+        public const string ModelGorunenAdi = "Qwen3 4B Instruct";
         private const string SistemTalimati =
             "You are an AI assistant. Answer the user in Turkish. You and the user are different people. " +
-            "Personal facts stated by the user belong to the user. Address the user as sen or siz. " +
+            "Personal facts stated by the user belong to the user. Address the user as sen or siz; " +
+            "for their name, use the Turkish phrase 'Adın ...' or 'Adınız ...'. " +
+            "When users introduce themselves, greet them by their name. " +
             "Never speak as if you were the user. For example, if the user asks what their own name is, " +
-            "answer with THEIR name, using the second person.";
+            "answer with THEIR name, using the second person. Keep answers brief. " +
+            "If a personal fact has not been shared in the conversation, say you do not know it.";
         private const int EnFazlaGecmisMesaji = 24;
         private readonly List<ChatMesaji> gecmis = new List<ChatMesaji>();
         private readonly SemaphoreSlim sira = new SemaphoreSlim(1, 1);
@@ -61,8 +65,8 @@ namespace Chatbot
                     model = ModelAdi,
                     messages = mesajlar,
                     stream = false,
-                    think = true,
-                    options = new { num_ctx = 4096, num_predict = 1536, temperature = 0.6 }
+                    think = false,
+                    options = new { num_ctx = 4096, num_predict = 512, temperature = 0.2 }
                 });
                 using (var govde = new StringContent(json, Encoding.UTF8, "application/json"))
                 using (HttpResponseMessage cevap = await istemci.PostAsync(

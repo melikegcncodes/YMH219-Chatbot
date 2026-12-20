@@ -46,7 +46,7 @@ namespace Chatbot
             }, 0, 0);
             alan.Controls.Add(new Label
             {
-                Text = "Yerel model: " + ChatServisi.ModelAdi + " · Göndermek için Ctrl+Enter",
+                Text = "Yerel model: " + ChatServisi.ModelGorunenAdi + " · Göndermek için Ctrl+Enter",
                 AutoSize = true, Margin = new Padding(0, 0, 0, 18)
             }, 0, 1);
             sohbet.Name = "txtSohbet";
@@ -129,7 +129,7 @@ namespace Chatbot
             }
             catch (Exception)
             {
-                if (!kapaniyor && !IsDisposed) Uyari("İşlem tamamlanamadı. Ollama penceresini kontrol edip yeniden dene.");
+                if (!kapaniyor && !IsDisposed) Uyari("İşlem tamamlanamadı. Ollama sunucusunu kontrol edip yeniden dene.");
             }
             finally
             {
